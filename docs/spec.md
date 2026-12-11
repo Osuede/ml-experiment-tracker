@@ -104,12 +104,14 @@ Parameters are a free-form map of text keys to text values and may be empty.
 
 # 5. REST API
 
-| **Method** | **Path**                                                    | **Success**                 | **Errors**                                                          |
-| ---------- | ----------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------- |
-| POST       | /api/experiments/{experiment}/runs                          | 201 run and newBestFor list | 400 INVALID_RUN, 400 UNKNOWN_METRIC, 409 DUPLICATE_RUN              |
-| GET        | /api/experiments/{experiment}/runs?sortBy={metric}          | 200 list of runs            | 404 EXPERIMENT_NOT_FOUND, 400 UNKNOWN_METRIC                        |
-| GET        | /api/experiments/{experiment}/best?metric={metric}          | 200 run                     | 404 EXPERIMENT_NOT_FOUND, 400 UNKNOWN_METRIC, 404 NO_RUN_FOR_METRIC |
-| GET        | /api/experiments/{experiment}/report?format={csv\|json\|md} | 200 text                    | 404 EXPERIMENT_NOT_FOUND, 400 UNSUPPORTED_FORMAT                    |
+| **Method** | **Path**                                                    | **Success**                 | **Errors**                                                                         |
+| ---------- | ----------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| POST       | /api/experiments/{experiment}/runs                          | 201 run and newBestFor list | 400 INVALID_RUN, 400 UNKNOWN_METRIC, 409 DUPLICATE_RUN, 415 UNSUPPORTED_MEDIA_TYPE |
+| GET        | /api/experiments/{experiment}/runs?sortBy={metric}          | 200 list of runs            | 404 EXPERIMENT_NOT_FOUND, 400 UNKNOWN_METRIC                                       |
+| GET        | /api/experiments/{experiment}/best?metric={metric}          | 200 run                     | 404 EXPERIMENT_NOT_FOUND, 400 UNKNOWN_METRIC, 404 NO_RUN_FOR_METRIC                |
+| GET        | /api/experiments/{experiment}/report?format={csv\|json\|md} | 200 text                    | 404 EXPERIMENT_NOT_FOUND, 400 UNSUPPORTED_FORMAT                                   |
+| any        | a path not listed above                                     | none                        | 404 ENDPOINT_NOT_FOUND                                                             |
+| other      | a path listed above, with a method not listed for it        | none                        | 405 METHOD_NOT_ALLOWED                                                             |
 
 Example request body for POST:
 
@@ -126,6 +128,13 @@ Error body for every failure:
 ```json
 { "code": "INVALID_RUN", "message": "At least one metric is required" }
 ```
+
+415 UNSUPPORTED_MEDIA_TYPE means the POST body was not sent as `application/json`. A 405 reply
+keeps the `Allow` header and a 415 reply keeps the `Accept` header, so a client can see what to
+send instead. Any other request error that Spring detects (for example 406, when the `Accept`
+header asks for a type the endpoint cannot send) keeps its status and uses the status name as the
+code, such as `NOT_ACCEPTABLE`. An unexpected failure is 500 INTERNAL_ERROR with the message
+"Unexpected server error"; the details go to the server log, never to the client.
 
 # 6. Acceptance criteria
 

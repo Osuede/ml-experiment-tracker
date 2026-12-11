@@ -135,16 +135,16 @@ Content-Type: application/json
 
 { "runName": "ok-name", "metrics": { "accuracy": 0.5 } }
 
-### 27. Edge: wrong content type -> expect Spring's default 415 body, not {code, message}
+### 27. Edge: wrong content type -> expect 415 UNSUPPORTED_MEDIA_TYPE
 POST {{host}}/api/experiments/{{exp}}/runs
 Content-Type: text/plain
 
 not json
 
-### 28. Edge: unknown URL -> expect Spring's default 404 body, not {code, message}
+### 28. Edge: unknown URL -> expect 404 ENDPOINT_NOT_FOUND
 GET {{host}}/api/nothing-here
 
-### 29. Edge: wrong HTTP method -> expect Spring's default 405 body, not {code, message}
+### 29. Edge: wrong HTTP method -> expect 405 METHOD_NOT_ALLOWED
 DELETE {{host}}/api/experiments/{{exp}}/runs
 
 ### 30. Edge: params with a comma, quotes, and a pipe, to test report escaping -> 201
