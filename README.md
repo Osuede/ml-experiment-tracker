@@ -115,6 +115,33 @@ Known metrics:
 Every error returns `{"code": ..., "message": ...}`. The full list of error codes and the
 validation rules are in section 5 of [docs/spec.md](docs/spec.md).
 
+## Design patterns
+
+The project uses nine design patterns. Each one is also named in a comment in the code where it
+is used.
+
+| Pattern                 | Where it appears                                                                                                                          | Why it fits                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Builder                 | `RunBuilder` builds `ExperimentRun`; `TrackingService` uses it                                                                            | A run has several parts, some optional, and one builder puts them together and adds the id and timestamp.                |
+| Strategy                | `MetricRule` with `AccuracyRule`, `F1Rule`, `RmseRule`; `RunRanker` and the validators use these rules                                    | Each metric decides its own valid range and whether higher or lower is better, so a new metric is just one new class.    |
+| Factory                 | `MetricRuleFactory` gives the `MetricRule` for a metric name                                                                              | Rules are created in one place, so callers ask for a rule by name instead of creating it themselves.                     |
+| Observer                | `TrackingService` publishes `RunLoggedEvent`; `NewBestNotifier` listens for it                                                            | Announcing a new best run was added without the code that logs runs knowing who reacts to it.                            |
+| Facade                  | `TrackingService`, called by `RunController` and `ReportController`                                                                       | Each use case is one method call, so the controllers stay thin and hold no logic.                                        |
+| Port and Adapter        | `RunRepository` (port) with `InMemoryRunRepository` (adapter)                                                                             | The domain only knows the interface, so the in-memory store could be replaced by a database without touching the domain. |
+| Decorator               | `AuditingRunRepository` wraps `InMemoryRunRepository` (wired in `TrackerConfig`)                                                          | Audit logging is added around the store without changing the store itself.                                               |
+| Template Method         | `ReportExporter.export()` with `CsvExporter`, `JsonExporter`, `MarkdownExporter`                                                          | Every report follows the same steps (header, rows, footer), and each format only fills in its own formatting.            |
+| Chain of Responsibility | `RunValidator` with `NameValidator`, `MetricPresenceValidator`, `MetricNameValidator`, `MetricRangeValidator` (linked in `TrackerConfig`) | Each validation rule is its own small class, and the order of the checks is set in one place.                            |
+
+The original pattern plan, with the design reason for each pattern, is in section 7 of
+[docs/spec.md](docs/spec.md).
+
+## How this was built
+
+The spec, use cases and UML diagrams were drafted with Claude (chat) and reviewed by me: see
+[docs/spec.md](docs/spec.md) and [docs/uml/](docs/uml/). The code was then generated with Claude
+Code from those documents, and afterwards refactored in five steps, described in
+[REFACTORING.md](REFACTORING.md). Every prompt used is in [Prompts.md](Prompts.md).
+
 ## Project layout
 
 ```
