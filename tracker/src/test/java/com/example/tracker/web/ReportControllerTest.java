@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.tracker.application.ReportResult;
 import com.example.tracker.application.TrackingService;
 import com.example.tracker.domain.ExperimentNotFoundException;
 import com.example.tracker.domain.UnsupportedFormatException;
@@ -28,10 +29,16 @@ class ReportControllerTest {
     @MockitoBean
     private TrackingService service;
 
+    /** The last row is a format this controller has never heard of: it still needs no change here. */
     @ParameterizedTest
-    @CsvSource({"csv, text/csv", "json, application/json", "md, text/markdown", "txt, text/plain"})
-    void returnsTheReportWithAContentTypeForItsFormat(String format, String mediaType) throws Exception {
-        when(service.report("churn", format)).thenReturn("the report");
+    @CsvSource({
+            "csv,  text/csv",
+            "json, application/json",
+            "md,   text/markdown",
+            "yaml, application/yaml"
+    })
+    void servesTheReportWithTheContentTypeItsExporterDeclaresInUtf8(String format, String mediaType) throws Exception {
+        when(service.report("churn", format)).thenReturn(new ReportResult(mediaType, "the report"));
 
         mvc.perform(get("/api/experiments/churn/report").param("format", format))
                 .andExpect(status().isOk())
@@ -41,7 +48,7 @@ class ReportControllerTest {
 
     @Test
     void keepsNonAsciiTextIntact() throws Exception {
-        when(service.report("churn", "csv")).thenReturn("note=café");
+        when(service.report("churn", "csv")).thenReturn(new ReportResult("text/csv", "note=café"));
 
         mvc.perform(get("/api/experiments/churn/report").param("format", "csv"))
                 .andExpect(content().encoding(UTF_8))

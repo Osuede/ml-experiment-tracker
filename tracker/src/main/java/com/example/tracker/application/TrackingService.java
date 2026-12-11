@@ -103,18 +103,19 @@ public class TrackingService {
     }
 
     /**
-     * UC-6 Export a report of the experiment's runs, newest first.
+     * UC-6 Export a report of the experiment's runs, newest first, with the media type that the
+     * format's exporter declares.
      *
      * @throws ExperimentNotFoundException if the experiment has no runs
      * @throws UnsupportedFormatException  if no exporter produces {@code format}
      */
-    public String report(String experiment, String format) {
+    public ReportResult report(String experiment, String format) {
         List<ExperimentRun> runs = runsOf(experiment);
         ReportExporter exporter = format == null ? null : exportersByFormat.get(format);
         if (exporter == null) {
             throw new UnsupportedFormatException(format);
         }
-        return exporter.export(runs.stream().sorted(NEWEST_FIRST).toList());
+        return new ReportResult(exporter.contentType(), exporter.export(runs.stream().sorted(NEWEST_FIRST).toList()));
     }
 
     /** Pattern: Builder. Turns the request's maps into a run with a generated id and timestamp. */

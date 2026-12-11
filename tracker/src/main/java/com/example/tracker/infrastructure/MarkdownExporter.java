@@ -21,6 +21,11 @@ public class MarkdownExporter extends ReportExporter {
     }
 
     @Override
+    public String contentType() {
+        return "text/markdown";
+    }
+
+    @Override
     protected String header() {
         return "| id | experiment | runName | createdAt | params | metrics |\n"
                 + "|---|---|---|---|---|---|";

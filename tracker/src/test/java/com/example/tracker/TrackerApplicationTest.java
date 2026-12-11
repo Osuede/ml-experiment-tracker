@@ -36,6 +36,8 @@ class TrackerApplicationTest {
     void wiresTheAuditedRepositoryAndAllThreeExporters() {
         assertThat(repository).isInstanceOf(AuditingRunRepository.class);
         assertThat(exporters).extracting(ReportExporter::format).containsExactlyInAnyOrder("csv", "json", "md");
+        assertThat(exporters).extracting(ReportExporter::contentType)
+                .containsExactlyInAnyOrder("text/csv", "application/json", "text/markdown");
     }
 
     @Test
@@ -51,8 +53,8 @@ class TrackerApplicationTest {
     void everyFormatCanExportARealExperiment() {
         service.logRun("formats", "rf", Map.of("model", "random_forest"), Map.of("f1", 0.8));
 
-        assertThat(service.report("formats", "csv")).contains("model=random_forest", "f1=0.8");
-        assertThat(service.report("formats", "json")).contains("\"model\":\"random_forest\"", "\"f1\":0.8");
-        assertThat(service.report("formats", "md")).contains("| model=random_forest | f1=0.8 |");
+        assertThat(service.report("formats", "csv").content()).contains("model=random_forest", "f1=0.8");
+        assertThat(service.report("formats", "json").content()).contains("\"model\":\"random_forest\"", "\"f1\":0.8");
+        assertThat(service.report("formats", "md").content()).contains("| model=random_forest | f1=0.8 |");
     }
 }

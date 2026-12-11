@@ -26,6 +26,11 @@ class CsvExporterTest {
     }
 
     @Test
+    void isServedAsTextCsv() {
+        assertThat(exporter.contentType()).isEqualTo("text/csv");
+    }
+
+    @Test
     void writesAHeaderThenOneRowPerRun() {
         List<String> lines = exporter.export(List.of(run("a"), run("b"), run("c"))).lines().toList();
 

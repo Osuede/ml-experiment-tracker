@@ -21,6 +21,11 @@ public class CsvExporter extends ReportExporter {
     }
 
     @Override
+    public String contentType() {
+        return "text/csv";
+    }
+
+    @Override
     protected String header() {
         return "id,experiment,runName,createdAt,params,metrics";
     }

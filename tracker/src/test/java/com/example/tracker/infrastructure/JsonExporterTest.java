@@ -28,6 +28,11 @@ class JsonExporterTest {
     }
 
     @Test
+    void isServedAsApplicationJson() {
+        assertThat(exporter.contentType()).isEqualTo("application/json");
+    }
+
+    @Test
     void writesAJsonArrayWithOneEntryPerRunInOrder() throws Exception {
         JsonNode report = JSON.readTree(exporter.export(List.of(run("a"), run("b"), run("c"))));
 

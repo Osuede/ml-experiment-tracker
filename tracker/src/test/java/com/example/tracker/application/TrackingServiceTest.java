@@ -345,8 +345,16 @@ class TrackingServiceTest {
             log("b", Map.of("accuracy", 0.8));
             log("c", Map.of("accuracy", 0.7));
 
-            assertThat(service.report("churn", "names")).isEqualTo("names:\nc\nb\na\n");
-            assertThat(service.report("churn", "other")).isEqualTo("other:\nc\nb\na\n");
+            assertThat(service.report("churn", "names").content()).isEqualTo("names:\nc\nb\na\n");
+            assertThat(service.report("churn", "other").content()).isEqualTo("other:\nc\nb\na\n");
+        }
+
+        @Test
+        void returnsTheContentTypeTheExporterDeclares() {
+            log("a", Map.of("accuracy", 0.9));
+
+            assertThat(service.report("churn", "names").contentType()).isEqualTo("text/x-names");
+            assertThat(service.report("churn", "other").contentType()).isEqualTo("text/x-other");
         }
 
         @Test
@@ -354,7 +362,7 @@ class TrackingServiceTest {
             log("mine", Map.of("accuracy", 0.9));
             service.logRun("fraud", "theirs", Map.of(), Map.of("accuracy", 0.9));
 
-            assertThat(service.report("churn", "names")).isEqualTo("names:\nmine\n");
+            assertThat(service.report("churn", "names").content()).isEqualTo("names:\nmine\n");
         }
 
         @Test
@@ -387,6 +395,11 @@ class TrackingServiceTest {
         @Override
         public String format() {
             return format;
+        }
+
+        @Override
+        public String contentType() {
+            return "text/x-" + format;
         }
 
         @Override

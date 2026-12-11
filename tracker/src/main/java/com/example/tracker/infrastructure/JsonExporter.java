@@ -23,6 +23,11 @@ public class JsonExporter extends ReportExporter {
     }
 
     @Override
+    public String contentType() {
+        return "application/json";
+    }
+
+    @Override
     protected String header() {
         return "[";
     }

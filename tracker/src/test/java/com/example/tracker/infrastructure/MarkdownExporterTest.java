@@ -27,6 +27,11 @@ class MarkdownExporterTest {
     }
 
     @Test
+    void isServedAsTextMarkdown() {
+        assertThat(exporter.contentType()).isEqualTo("text/markdown");
+    }
+
+    @Test
     void writesATableHeaderThenOneRowPerRun() {
         List<String> lines = exporter.export(List.of(run("a"), run("b"), run("c"))).lines().toList();
 

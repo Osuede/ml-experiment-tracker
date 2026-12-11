@@ -19,6 +19,12 @@ public abstract class ReportExporter {
     public abstract String format();
 
     /**
+     * The media type of this format, for example {@code "text/csv"}, without a charset: the web
+     * layer decides how text is encoded. Keeping it here means a new format needs no web change.
+     */
+    public abstract String contentType();
+
+    /**
      * Renders the report: the header, one row per run in the order given, then the footer.
      * Each part goes on its own line and the report ends with a line break. An empty header
      * or footer is left out.

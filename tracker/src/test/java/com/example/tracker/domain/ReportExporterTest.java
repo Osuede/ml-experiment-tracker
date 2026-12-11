@@ -16,6 +16,11 @@ class ReportExporterTest {
         }
 
         @Override
+        public String contentType() {
+            return "text/plain";
+        }
+
+        @Override
         protected String header() {
             return "HEADER";
         }
@@ -42,6 +47,11 @@ class ReportExporterTest {
     @Test
     void namesItsFormat() {
         assertThat(new LinesExporter().format()).isEqualTo("lines");
+    }
+
+    @Test
+    void declaresItsContentType() {
+        assertThat(new LinesExporter().contentType()).isEqualTo("text/plain");
     }
 
     @Test
