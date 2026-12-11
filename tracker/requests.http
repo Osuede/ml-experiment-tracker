@@ -1,0 +1,167 @@
+# Sample requests for the running app (mvn spring-boot:run).
+# Open in VS Code with the "REST Client" extension (humao.rest-client) and click
+# "Send Request" above any request. The response (status, headers, body) opens beside it.
+# Send them in order from a fresh start: later requests depend on the runs logged earlier.
+# Data is in memory only, so restarting the app clears everything.
+# responses.md shows what the app sent back for each of these.
+
+@host = http://localhost:8080
+@exp = churn
+
+### 1. Log a run -> 201; first run, so it is the best for both its metrics
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{
+  "runName": "rf-depth-8",
+  "params": { "model": "random_forest", "maxDepth": "8" },
+  "metrics": { "accuracy": 0.91, "f1": 0.88 }
+}
+
+### 2. Log a run with better f1 and worse accuracy -> 201; new best for f1 only
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{
+  "runName": "lr-baseline",
+  "params": { "model": "logistic_regression" },
+  "metrics": { "accuracy": 0.80, "f1": 0.90 }
+}
+
+### 3. Best run for rmse before any run has it -> 404 NO_RUN_FOR_METRIC
+GET {{host}}/api/experiments/{{exp}}/best?metric=rmse
+
+### 4. Log a run with rmse -> 201; new best for rmse (first to record it), not for accuracy
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{
+  "runName": "gb-200",
+  "params": { "model": "gradient_boosting", "trees": "200" },
+  "metrics": { "accuracy": 0.85, "rmse": 1.9 }
+}
+
+### 5. List runs, newest first -> 200
+GET {{host}}/api/experiments/{{exp}}/runs
+
+### 6. List runs, best f1 first -> 200; gb-200 has no f1, so it comes last
+GET {{host}}/api/experiments/{{exp}}/runs?sortBy=f1
+
+### 7. Best run for accuracy -> 200 (higher is better)
+GET {{host}}/api/experiments/{{exp}}/best?metric=accuracy
+
+### 8. Best run for rmse -> 200 (lower is better)
+GET {{host}}/api/experiments/{{exp}}/best?metric=rmse
+
+### 9. Report as CSV -> 200 text/csv
+GET {{host}}/api/experiments/{{exp}}/report?format=csv
+
+### 10. Report as JSON -> 200 application/json
+GET {{host}}/api/experiments/{{exp}}/report?format=json
+
+### 11. Report as Markdown -> 200 text/markdown
+GET {{host}}/api/experiments/{{exp}}/report?format=md
+
+### 12. Error: no metrics -> 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "empty", "metrics": {} }
+
+### 13. Error: unknown metric -> 400 UNKNOWN_METRIC
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "auc-run", "metrics": { "auc": 0.75 } }
+
+### 14. Error: accuracy out of range -> 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "too-good", "metrics": { "accuracy": 1.4 } }
+
+### 15. Error: run name already used in this experiment -> 409 DUPLICATE_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "rf-depth-8", "metrics": { "accuracy": 0.5 } }
+
+### 16. Error: experiment with no runs -> 404 EXPERIMENT_NOT_FOUND
+GET {{host}}/api/experiments/nope/best?metric=accuracy
+
+### 17. Error: unsupported report format -> 400 UNSUPPORTED_FORMAT
+GET {{host}}/api/experiments/{{exp}}/report?format=pdf
+
+### 18. Edge: best run with no metric parameter -> expect 400 UNKNOWN_METRIC, awkward "null" message
+GET {{host}}/api/experiments/{{exp}}/best
+
+### 19. Edge: sort by a metric that does not exist -> expect 400 UNKNOWN_METRIC
+GET {{host}}/api/experiments/{{exp}}/runs?sortBy=auc
+
+### 20. Edge: report with no format parameter -> expect 400 UNSUPPORTED_FORMAT, "null" in message
+GET {{host}}/api/experiments/{{exp}}/report
+
+### 21. Edge: malformed JSON body -> expect 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "broken", "metrics": {
+
+### 22. Edge: no body at all -> expect 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+### 23. Edge: metric value is text, not a number -> expect 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "text-metric", "metrics": { "accuracy": "high" } }
+
+### 24. Edge: run name with a space and a symbol -> expect 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "runName": "bad name!", "metrics": { "accuracy": 0.5 } }
+
+### 25. Edge: run name missing -> expect 400 INVALID_RUN
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: application/json
+
+{ "metrics": { "accuracy": 0.5 } }
+
+### 26. Edge: experiment name with a space -> expect 400 INVALID_RUN
+POST {{host}}/api/experiments/bad%20name/runs
+Content-Type: application/json
+
+{ "runName": "ok-name", "metrics": { "accuracy": 0.5 } }
+
+### 27. Edge: wrong content type -> expect Spring's default 415 body, not {code, message}
+POST {{host}}/api/experiments/{{exp}}/runs
+Content-Type: text/plain
+
+not json
+
+### 28. Edge: unknown URL -> expect Spring's default 404 body, not {code, message}
+GET {{host}}/api/nothing-here
+
+### 29. Edge: wrong HTTP method -> expect Spring's default 405 body, not {code, message}
+DELETE {{host}}/api/experiments/{{exp}}/runs
+
+### 30. Edge: params with a comma, quotes, and a pipe, to test report escaping -> 201
+POST {{host}}/api/experiments/edge/runs
+Content-Type: application/json
+
+{
+  "runName": "special-chars",
+  "params": { "note": "a,b \"quoted\" | pipe" },
+  "metrics": { "accuracy": 0.5 }
+}
+
+### 31. Edge: CSV report with those characters -> expect the cell wrapped in quotes, quotes doubled
+GET {{host}}/api/experiments/edge/report?format=csv
+
+### 32. Edge: Markdown report with those characters -> expect the pipe escaped as \|
+GET {{host}}/api/experiments/edge/report?format=md
+
+### 33. Edge: JSON report with those characters -> expect valid JSON with escaped quotes
+GET {{host}}/api/experiments/edge/report?format=json
