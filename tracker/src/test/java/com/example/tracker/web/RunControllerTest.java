@@ -18,6 +18,7 @@ import com.example.tracker.domain.ExperimentNotFoundException;
 import com.example.tracker.domain.ExperimentRun;
 import com.example.tracker.domain.InvalidRunException;
 import com.example.tracker.domain.RunBuilder;
+import com.example.tracker.domain.UnknownMetricException;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -109,6 +110,16 @@ class RunControllerTest {
         mvc.perform(get("/api/experiments/churn/best").param("metric", "accuracy"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(run.getId()));
+    }
+
+    @Test
+    void aMissingMetricIsPassedOnAsNull() throws Exception {
+        when(service.bestRun("churn", null)).thenThrow(new UnknownMetricException(null));
+
+        mvc.perform(get("/api/experiments/churn/best"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("UNKNOWN_METRIC"))
+                .andExpect(jsonPath("$.message").value("Parameter 'metric' is required"));
     }
 
     @Test

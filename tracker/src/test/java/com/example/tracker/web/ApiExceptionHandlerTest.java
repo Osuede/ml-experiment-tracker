@@ -53,6 +53,12 @@ class ApiExceptionHandlerTest {
     }
 
     @Test
+    void aMissingMetricIs400UnknownMetricSayingItIsRequired() {
+        assertError(handler.unknownMetric(new UnknownMetricException(null)),
+                HttpStatus.BAD_REQUEST, "UNKNOWN_METRIC", "Parameter 'metric' is required");
+    }
+
+    @Test
     void duplicateRunIs409DuplicateRun() {
         assertError(handler.duplicateRun(new DuplicateRunException("churn", "rf-depth-8")),
                 HttpStatus.CONFLICT, "DUPLICATE_RUN", "Run 'rf-depth-8' already exists in experiment 'churn'");
@@ -74,6 +80,12 @@ class ApiExceptionHandlerTest {
     void unsupportedFormatIs400UnsupportedFormat() {
         assertError(handler.unsupportedFormat(new UnsupportedFormatException("pdf")),
                 HttpStatus.BAD_REQUEST, "UNSUPPORTED_FORMAT", "Unsupported report format 'pdf'");
+    }
+
+    @Test
+    void aMissingFormatIs400UnsupportedFormatSayingItIsRequired() {
+        assertError(handler.unsupportedFormat(new UnsupportedFormatException(null)),
+                HttpStatus.BAD_REQUEST, "UNSUPPORTED_FORMAT", "Parameter 'format' is required");
     }
 
     @Test

@@ -92,13 +92,13 @@ GET {{host}}/api/experiments/nope/best?metric=accuracy
 ### 17. Error: unsupported report format -> 400 UNSUPPORTED_FORMAT
 GET {{host}}/api/experiments/{{exp}}/report?format=pdf
 
-### 18. Edge: best run with no metric parameter -> expect 400 UNKNOWN_METRIC, awkward "null" message
+### 18. Edge: best run with no metric parameter -> expect 400 UNKNOWN_METRIC, "Parameter 'metric' is required"
 GET {{host}}/api/experiments/{{exp}}/best
 
 ### 19. Edge: sort by a metric that does not exist -> expect 400 UNKNOWN_METRIC
 GET {{host}}/api/experiments/{{exp}}/runs?sortBy=auc
 
-### 20. Edge: report with no format parameter -> expect 400 UNSUPPORTED_FORMAT, "null" in message
+### 20. Edge: report with no format parameter -> expect 400 UNSUPPORTED_FORMAT, "Parameter 'format' is required"
 GET {{host}}/api/experiments/{{exp}}/report
 
 ### 21. Edge: malformed JSON body -> expect 400 INVALID_RUN

@@ -330,8 +330,23 @@ class TrackingServiceTest {
         }
 
         @Test
+        void rejectsAMissingMetricSayingItIsRequired() {
+            log("rf", Map.of("accuracy", 0.9));
+
+            assertThatThrownBy(() -> service.bestRun("churn", null))
+                    .isInstanceOf(UnknownMetricException.class)
+                    .hasMessage("Parameter 'metric' is required");
+        }
+
+        @Test
         void reportsAnUnknownExperimentBeforeAnUnknownMetric() {
             assertThatThrownBy(() -> service.bestRun("nope", "auc"))
+                    .isInstanceOf(ExperimentNotFoundException.class);
+        }
+
+        @Test
+        void reportsAnUnknownExperimentBeforeAMissingMetric() {
+            assertThatThrownBy(() -> service.bestRun("nope", null))
                     .isInstanceOf(ExperimentNotFoundException.class);
         }
     }
@@ -372,8 +387,21 @@ class TrackingServiceTest {
             assertThatThrownBy(() -> service.report("churn", "pdf"))
                     .isInstanceOf(UnsupportedFormatException.class)
                     .hasMessage("Unsupported report format 'pdf'");
+        }
+
+        @Test
+        void rejectsAMissingFormatSayingItIsRequired() {
+            log("rf", Map.of("accuracy", 0.9));
+
             assertThatThrownBy(() -> service.report("churn", null))
-                    .isInstanceOf(UnsupportedFormatException.class);
+                    .isInstanceOf(UnsupportedFormatException.class)
+                    .hasMessage("Parameter 'format' is required");
+        }
+
+        @Test
+        void reportsAnUnknownExperimentBeforeAMissingFormat() {
+            assertThatThrownBy(() -> service.report("nope", null))
+                    .isInstanceOf(ExperimentNotFoundException.class);
         }
 
         @Test

@@ -93,7 +93,7 @@ public class TrackingService {
      * run wins.
      *
      * @throws ExperimentNotFoundException if the experiment has no runs
-     * @throws UnknownMetricException      if {@code metric} is not a known metric
+     * @throws UnknownMetricException      if {@code metric} is null or not a known metric
      * @throws NoRunForMetricException     if no run recorded {@code metric}
      */
     public ExperimentRun bestRun(String experiment, String metric) {
@@ -107,7 +107,7 @@ public class TrackingService {
      * format's exporter declares.
      *
      * @throws ExperimentNotFoundException if the experiment has no runs
-     * @throws UnsupportedFormatException  if no exporter produces {@code format}
+     * @throws UnsupportedFormatException  if {@code format} is null or no exporter produces it
      */
     public ReportResult report(String experiment, String format) {
         List<ExperimentRun> runs = runsOf(experiment);

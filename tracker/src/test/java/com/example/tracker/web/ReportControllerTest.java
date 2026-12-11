@@ -70,7 +70,8 @@ class ReportControllerTest {
 
         mvc.perform(get("/api/experiments/churn/report"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("UNSUPPORTED_FORMAT"));
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_FORMAT"))
+                .andExpect(jsonPath("$.message").value("Parameter 'format' is required"));
     }
 
     @Test

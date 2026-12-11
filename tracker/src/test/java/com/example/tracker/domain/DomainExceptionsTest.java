@@ -19,6 +19,11 @@ class DomainExceptionsTest {
     }
 
     @Test
+    void unknownMetricWithNoMetricSaysTheParameterIsRequired() {
+        assertThat(new UnknownMetricException(null)).hasMessage("Parameter 'metric' is required");
+    }
+
+    @Test
     void duplicateRunNamesTheRunAndTheExperiment() {
         assertThat(new DuplicateRunException("churn", "rf-depth-8"))
                 .hasMessage("Run 'rf-depth-8' already exists in experiment 'churn'");
@@ -38,5 +43,10 @@ class DomainExceptionsTest {
     @Test
     void unsupportedFormatNamesTheFormat() {
         assertThat(new UnsupportedFormatException("pdf")).hasMessage("Unsupported report format 'pdf'");
+    }
+
+    @Test
+    void unsupportedFormatWithNoFormatSaysTheParameterIsRequired() {
+        assertThat(new UnsupportedFormatException(null)).hasMessage("Parameter 'format' is required");
     }
 }

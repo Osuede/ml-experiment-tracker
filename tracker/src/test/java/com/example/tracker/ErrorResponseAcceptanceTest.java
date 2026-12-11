@@ -15,19 +15,54 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Request errors that Spring detects before any controller runs, sent through the full application
- * exactly as in requests.http. Each must get the same {code, message} body as the domain errors
- * (spec section 5). The test names give the request number.
+ * Error replies for the edge-case requests in requests.http, sent through the full application
+ * exactly as written there: a missing query parameter (18, 20) and the request errors Spring
+ * detects before any controller runs (27 to 29). Each must get the same {code, message} body as
+ * the domain errors (spec section 5). The test names give the request number. Each test starts
+ * with an empty store.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class ErrorResponseAcceptanceTest {
 
     @Autowired
     private MockMvc mvc;
+
+    /** A "Given" step: churn has a run, so these requests reach the metric and format checks. */
+    private void givenARunInChurn() throws Exception {
+        mvc.perform(post("/api/experiments/churn/runs").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"runName\": \"rf-depth-8\", \"metrics\": {\"accuracy\": 0.91}}"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void request18_bestRunWithNoMetricSaysTheMetricParameterIsRequired() throws Exception {
+        givenARunInChurn();
+
+        mvc.perform(get("/api/experiments/churn/best"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.code").value("UNKNOWN_METRIC"))
+                .andExpect(jsonPath("$.message").value("Parameter 'metric' is required"));
+    }
+
+    @Test
+    void request20_aReportWithNoFormatSaysTheFormatParameterIsRequired() throws Exception {
+        givenARunInChurn();
+
+        mvc.perform(get("/api/experiments/churn/report"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_FORMAT"))
+                .andExpect(jsonPath("$.message").value("Parameter 'format' is required"));
+    }
 
     @Test
     void request27_aBodyThatIsNotJsonIs415UnsupportedMediaType() throws Exception {

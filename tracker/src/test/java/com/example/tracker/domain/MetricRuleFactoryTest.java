@@ -35,6 +35,7 @@ class MetricRuleFactoryTest {
 
     @Test
     void rejectsANullName() {
-        assertThatThrownBy(() -> factory.forName(null)).isInstanceOf(UnknownMetricException.class);
+        assertThatThrownBy(() -> factory.forName(null)).isInstanceOf(UnknownMetricException.class)
+                .hasMessage("Parameter 'metric' is required");
     }
 }
