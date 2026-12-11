@@ -14,16 +14,16 @@ import org.junit.jupiter.api.Test;
 
 /**
  * What every {@link RunRepository} adapter must do. An adapter's test extends this class and
- * supplies a new, empty repository.
+ * supplies a new, empty repository. Public so tests in the infrastructure package can extend it.
  */
-abstract class RunRepositoryContract {
+public abstract class RunRepositoryContract {
 
     private RunRepository repository;
 
     protected abstract RunRepository newRepository();
 
     @BeforeEach
-    void createRepository() {
+    public void createRepository() {
         repository = newRepository();
     }
 
@@ -32,7 +32,7 @@ abstract class RunRepositoryContract {
     }
 
     @Test
-    void storesANewRunAndFindsItByExperiment() {
+    public void storesANewRunAndFindsItByExperiment() {
         ExperimentRun run = run("churn", "rf-depth-8");
 
         assertThat(repository.saveIfAbsent(run)).isTrue();
@@ -40,7 +40,7 @@ abstract class RunRepositoryContract {
     }
 
     @Test
-    void refusesASecondRunWithTheSameNameInTheSameExperiment() {
+    public void refusesASecondRunWithTheSameNameInTheSameExperiment() {
         ExperimentRun original = run("churn", "rf-depth-8");
         repository.saveIfAbsent(original);
 
@@ -49,13 +49,13 @@ abstract class RunRepositoryContract {
     }
 
     @Test
-    void allowsTheSameRunNameInDifferentExperiments() {
+    public void allowsTheSameRunNameInDifferentExperiments() {
         assertThat(repository.saveIfAbsent(run("churn", "rf-depth-8"))).isTrue();
         assertThat(repository.saveIfAbsent(run("fraud", "rf-depth-8"))).isTrue();
     }
 
     @Test
-    void treatsNamesAsCaseSensitive() {
+    public void treatsNamesAsCaseSensitive() {
         assertThat(repository.saveIfAbsent(run("churn", "rf"))).isTrue();
         assertThat(repository.saveIfAbsent(run("churn", "RF"))).isTrue();
         assertThat(repository.saveIfAbsent(run("Churn", "rf"))).isTrue();
@@ -64,7 +64,7 @@ abstract class RunRepositoryContract {
     }
 
     @Test
-    void findsOnlyTheRequestedExperimentsRuns() {
+    public void findsOnlyTheRequestedExperimentsRuns() {
         ExperimentRun a = run("churn", "a");
         ExperimentRun b = run("churn", "b");
         repository.saveIfAbsent(a);
@@ -75,12 +75,12 @@ abstract class RunRepositoryContract {
     }
 
     @Test
-    void findsNothingForAnUnknownExperiment() {
+    public void findsNothingForAnUnknownExperiment() {
         assertThat(repository.findByExperiment("nope")).isEmpty();
     }
 
     @Test
-    void changingTheReturnedListDoesNotChangeWhatIsStored() {
+    public void changingTheReturnedListDoesNotChangeWhatIsStored() {
         repository.saveIfAbsent(run("churn", "rf"));
 
         List<ExperimentRun> found = repository.findByExperiment("churn");
@@ -94,7 +94,7 @@ abstract class RunRepositoryContract {
     }
 
     @Test
-    void storesExactlyOneOfManyConcurrentDuplicates() throws Exception {
+    public void storesExactlyOneOfManyConcurrentDuplicates() throws Exception {
         int threads = 16;
         CountDownLatch start = new CountDownLatch(1);
         List<Future<Boolean>> results = new ArrayList<>();
