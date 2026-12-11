@@ -24,7 +24,7 @@ Content-Type: application/json
 ```json
 {
   "run": {
-    "id": "0153dd6d-a446-40f9-90f7-b357dff9cbcf",
+    "id": "01ea3144-c015-4d62-9e09-b3f6186e6e25",
     "experiment": "churn",
     "runName": "rf-depth-8",
     "params": {
@@ -35,7 +35,7 @@ Content-Type: application/json
       "accuracy": 0.91,
       "f1": 0.88
     },
-    "createdAt": "2026-12-11T17:46:47.161888100Z"
+    "createdAt": "2026-12-11T18:11:14.880138700Z"
   },
   "newBestFor": [
     "accuracy",
@@ -64,7 +64,7 @@ Content-Type: application/json
 ```json
 {
   "run": {
-    "id": "85044e84-7aea-4ae3-9c26-7e8fa59f5481",
+    "id": "7791a180-cd63-4080-a59f-c2fa819a66d8",
     "experiment": "churn",
     "runName": "lr-baseline",
     "params": {
@@ -74,7 +74,7 @@ Content-Type: application/json
       "accuracy": 0.8,
       "f1": 0.9
     },
-    "createdAt": "2026-12-11T17:46:47.184997500Z"
+    "createdAt": "2026-12-11T18:11:14.912400100Z"
   },
   "newBestFor": [
     "f1"
@@ -119,7 +119,7 @@ Content-Type: application/json
 ```json
 {
   "run": {
-    "id": "f6d91459-d617-4ad1-ad61-a187d1ad9f38",
+    "id": "eb74f45d-586d-4e0f-b030-1c6686f9949e",
     "experiment": "churn",
     "runName": "gb-200",
     "params": {
@@ -130,7 +130,7 @@ Content-Type: application/json
       "accuracy": 0.85,
       "rmse": 1.9
     },
-    "createdAt": "2026-12-11T17:46:47.195378200Z"
+    "createdAt": "2026-12-11T18:11:14.931534Z"
   },
   "newBestFor": [
     "rmse"
@@ -151,7 +151,7 @@ GET /api/experiments/churn/runs
 ```json
 [
   {
-    "id": "f6d91459-d617-4ad1-ad61-a187d1ad9f38",
+    "id": "eb74f45d-586d-4e0f-b030-1c6686f9949e",
     "experiment": "churn",
     "runName": "gb-200",
     "params": {
@@ -162,10 +162,10 @@ GET /api/experiments/churn/runs
       "accuracy": 0.85,
       "rmse": 1.9
     },
-    "createdAt": "2026-12-11T17:46:47.195378200Z"
+    "createdAt": "2026-12-11T18:11:14.931534Z"
   },
   {
-    "id": "85044e84-7aea-4ae3-9c26-7e8fa59f5481",
+    "id": "7791a180-cd63-4080-a59f-c2fa819a66d8",
     "experiment": "churn",
     "runName": "lr-baseline",
     "params": {
@@ -175,10 +175,10 @@ GET /api/experiments/churn/runs
       "accuracy": 0.8,
       "f1": 0.9
     },
-    "createdAt": "2026-12-11T17:46:47.184997500Z"
+    "createdAt": "2026-12-11T18:11:14.912400100Z"
   },
   {
-    "id": "0153dd6d-a446-40f9-90f7-b357dff9cbcf",
+    "id": "01ea3144-c015-4d62-9e09-b3f6186e6e25",
     "experiment": "churn",
     "runName": "rf-depth-8",
     "params": {
@@ -189,7 +189,7 @@ GET /api/experiments/churn/runs
       "accuracy": 0.91,
       "f1": 0.88
     },
-    "createdAt": "2026-12-11T17:46:47.161888100Z"
+    "createdAt": "2026-12-11T18:11:14.880138700Z"
   }
 ]
 ```
@@ -207,7 +207,7 @@ GET /api/experiments/churn/runs?sortBy=f1
 ```json
 [
   {
-    "id": "85044e84-7aea-4ae3-9c26-7e8fa59f5481",
+    "id": "7791a180-cd63-4080-a59f-c2fa819a66d8",
     "experiment": "churn",
     "runName": "lr-baseline",
     "params": {
@@ -217,10 +217,10 @@ GET /api/experiments/churn/runs?sortBy=f1
       "accuracy": 0.8,
       "f1": 0.9
     },
-    "createdAt": "2026-12-11T17:46:47.184997500Z"
+    "createdAt": "2026-12-11T18:11:14.912400100Z"
   },
   {
-    "id": "0153dd6d-a446-40f9-90f7-b357dff9cbcf",
+    "id": "01ea3144-c015-4d62-9e09-b3f6186e6e25",
     "experiment": "churn",
     "runName": "rf-depth-8",
     "params": {
@@ -231,10 +231,10 @@ GET /api/experiments/churn/runs?sortBy=f1
       "accuracy": 0.91,
       "f1": 0.88
     },
-    "createdAt": "2026-12-11T17:46:47.161888100Z"
+    "createdAt": "2026-12-11T18:11:14.880138700Z"
   },
   {
-    "id": "f6d91459-d617-4ad1-ad61-a187d1ad9f38",
+    "id": "eb74f45d-586d-4e0f-b030-1c6686f9949e",
     "experiment": "churn",
     "runName": "gb-200",
     "params": {
@@ -245,7 +245,7 @@ GET /api/experiments/churn/runs?sortBy=f1
       "accuracy": 0.85,
       "rmse": 1.9
     },
-    "createdAt": "2026-12-11T17:46:47.195378200Z"
+    "createdAt": "2026-12-11T18:11:14.931534Z"
   }
 ]
 ```
@@ -262,7 +262,7 @@ GET /api/experiments/churn/best?metric=accuracy
 
 ```json
 {
-  "id": "0153dd6d-a446-40f9-90f7-b357dff9cbcf",
+  "id": "01ea3144-c015-4d62-9e09-b3f6186e6e25",
   "experiment": "churn",
   "runName": "rf-depth-8",
   "params": {
@@ -273,7 +273,7 @@ GET /api/experiments/churn/best?metric=accuracy
     "accuracy": 0.91,
     "f1": 0.88
   },
-  "createdAt": "2026-12-11T17:46:47.161888100Z"
+  "createdAt": "2026-12-11T18:11:14.880138700Z"
 }
 ```
 
@@ -289,7 +289,7 @@ GET /api/experiments/churn/best?metric=rmse
 
 ```json
 {
-  "id": "f6d91459-d617-4ad1-ad61-a187d1ad9f38",
+  "id": "eb74f45d-586d-4e0f-b030-1c6686f9949e",
   "experiment": "churn",
   "runName": "gb-200",
   "params": {
@@ -300,7 +300,7 @@ GET /api/experiments/churn/best?metric=rmse
     "accuracy": 0.85,
     "rmse": 1.9
   },
-  "createdAt": "2026-12-11T17:46:47.195378200Z"
+  "createdAt": "2026-12-11T18:11:14.931534Z"
 }
 ```
 
@@ -316,9 +316,9 @@ GET /api/experiments/churn/report?format=csv
 
 ```csv
 id,experiment,runName,createdAt,params,metrics
-f6d91459-d617-4ad1-ad61-a187d1ad9f38,churn,gb-200,2026-12-11T17:46:47.195378200Z,model=gradient_boosting;trees=200,accuracy=0.85;rmse=1.9
-85044e84-7aea-4ae3-9c26-7e8fa59f5481,churn,lr-baseline,2026-12-11T17:46:47.184997500Z,model=logistic_regression,accuracy=0.8;f1=0.9
-0153dd6d-a446-40f9-90f7-b357dff9cbcf,churn,rf-depth-8,2026-12-11T17:46:47.161888100Z,model=random_forest;maxDepth=8,accuracy=0.91;f1=0.88
+eb74f45d-586d-4e0f-b030-1c6686f9949e,churn,gb-200,2026-12-11T18:11:14.931534Z,model=gradient_boosting;trees=200,accuracy=0.85;rmse=1.9
+7791a180-cd63-4080-a59f-c2fa819a66d8,churn,lr-baseline,2026-12-11T18:11:14.912400100Z,model=logistic_regression,accuracy=0.8;f1=0.9
+01ea3144-c015-4d62-9e09-b3f6186e6e25,churn,rf-depth-8,2026-12-11T18:11:14.880138700Z,model=random_forest;maxDepth=8,accuracy=0.91;f1=0.88
 ```
 
 ## 10. Report as JSON -> 200 application/json
@@ -333,9 +333,9 @@ GET /api/experiments/churn/report?format=json
 
 ```json
 [
-  {"id":"f6d91459-d617-4ad1-ad61-a187d1ad9f38","experiment":"churn","runName":"gb-200","createdAt":"2026-12-11T17:46:47.195378200Z","params":{"model":"gradient_boosting","trees":"200"},"metrics":{"accuracy":0.85,"rmse":1.9}},
-  {"id":"85044e84-7aea-4ae3-9c26-7e8fa59f5481","experiment":"churn","runName":"lr-baseline","createdAt":"2026-12-11T17:46:47.184997500Z","params":{"model":"logistic_regression"},"metrics":{"accuracy":0.8,"f1":0.9}},
-  {"id":"0153dd6d-a446-40f9-90f7-b357dff9cbcf","experiment":"churn","runName":"rf-depth-8","createdAt":"2026-12-11T17:46:47.161888100Z","params":{"model":"random_forest","maxDepth":"8"},"metrics":{"accuracy":0.91,"f1":0.88}}
+  {"id":"eb74f45d-586d-4e0f-b030-1c6686f9949e","experiment":"churn","runName":"gb-200","createdAt":"2026-12-11T18:11:14.931534Z","params":{"model":"gradient_boosting","trees":"200"},"metrics":{"accuracy":0.85,"rmse":1.9}},
+  {"id":"7791a180-cd63-4080-a59f-c2fa819a66d8","experiment":"churn","runName":"lr-baseline","createdAt":"2026-12-11T18:11:14.912400100Z","params":{"model":"logistic_regression"},"metrics":{"accuracy":0.8,"f1":0.9}},
+  {"id":"01ea3144-c015-4d62-9e09-b3f6186e6e25","experiment":"churn","runName":"rf-depth-8","createdAt":"2026-12-11T18:11:14.880138700Z","params":{"model":"random_forest","maxDepth":"8"},"metrics":{"accuracy":0.91,"f1":0.88}}
 ]
 ```
 
@@ -352,9 +352,9 @@ GET /api/experiments/churn/report?format=md
 ```markdown
 | id | experiment | runName | createdAt | params | metrics |
 |---|---|---|---|---|---|
-| f6d91459-d617-4ad1-ad61-a187d1ad9f38 | churn | gb-200 | 2026-12-11T17:46:47.195378200Z | model=gradient_boosting;trees=200 | accuracy=0.85;rmse=1.9 |
-| 85044e84-7aea-4ae3-9c26-7e8fa59f5481 | churn | lr-baseline | 2026-12-11T17:46:47.184997500Z | model=logistic_regression | accuracy=0.8;f1=0.9 |
-| 0153dd6d-a446-40f9-90f7-b357dff9cbcf | churn | rf-depth-8 | 2026-12-11T17:46:47.161888100Z | model=random_forest;maxDepth=8 | accuracy=0.91;f1=0.88 |
+| eb74f45d-586d-4e0f-b030-1c6686f9949e | churn | gb-200 | 2026-12-11T18:11:14.931534Z | model=gradient_boosting;trees=200 | accuracy=0.85;rmse=1.9 |
+| 7791a180-cd63-4080-a59f-c2fa819a66d8 | churn | lr-baseline | 2026-12-11T18:11:14.912400100Z | model=logistic_regression | accuracy=0.8;f1=0.9 |
+| 01ea3144-c015-4d62-9e09-b3f6186e6e25 | churn | rf-depth-8 | 2026-12-11T18:11:14.880138700Z | model=random_forest;maxDepth=8 | accuracy=0.91;f1=0.88 |
 ```
 
 ## 12. Error: no metrics -> 400 INVALID_RUN
@@ -471,7 +471,7 @@ GET /api/experiments/churn/report?format=pdf
 }
 ```
 
-## 18. Edge: best run with no metric parameter -> expect 400 UNKNOWN_METRIC, awkward "null" message
+## 18. Edge: best run with no metric parameter -> expect 400 UNKNOWN_METRIC, "Parameter 'metric' is required"
 
 **Request**
 
@@ -484,7 +484,7 @@ GET /api/experiments/churn/best
 ```json
 {
   "code": "UNKNOWN_METRIC",
-  "message": "Unknown metric 'null'"
+  "message": "Parameter 'metric' is required"
 }
 ```
 
@@ -505,7 +505,7 @@ GET /api/experiments/churn/runs?sortBy=auc
 }
 ```
 
-## 20. Edge: report with no format parameter -> expect 400 UNSUPPORTED_FORMAT, "null" in message
+## 20. Edge: report with no format parameter -> expect 400 UNSUPPORTED_FORMAT, "Parameter 'format' is required"
 
 **Request**
 
@@ -518,7 +518,7 @@ GET /api/experiments/churn/report
 ```json
 {
   "code": "UNSUPPORTED_FORMAT",
-  "message": "Unsupported report format 'null'"
+  "message": "Parameter 'format' is required"
 }
 ```
 
@@ -640,7 +640,7 @@ Content-Type: application/json
 }
 ```
 
-## 27. Edge: wrong content type -> expect Spring's default 415 body, not {code, message}
+## 27. Edge: wrong content type -> expect 415 UNSUPPORTED_MEDIA_TYPE
 
 **Request**
 
@@ -655,14 +655,12 @@ not json
 
 ```json
 {
-  "timestamp": "2026-12-11T17:46:47.298+00:00",
-  "status": 415,
-  "error": "Unsupported Media Type",
-  "path": "/api/experiments/churn/runs"
+  "code": "UNSUPPORTED_MEDIA_TYPE",
+  "message": "Content type 'text/plain' is not supported; send JSON (application/json)"
 }
 ```
 
-## 28. Edge: unknown URL -> expect Spring's default 404 body, not {code, message}
+## 28. Edge: unknown URL -> expect 404 ENDPOINT_NOT_FOUND
 
 **Request**
 
@@ -674,14 +672,12 @@ GET /api/nothing-here
 
 ```json
 {
-  "timestamp": "2026-12-11T17:46:47.309+00:00",
-  "status": 404,
-  "error": "Not Found",
-  "path": "/api/nothing-here"
+  "code": "ENDPOINT_NOT_FOUND",
+  "message": "No endpoint GET /api/nothing-here"
 }
 ```
 
-## 29. Edge: wrong HTTP method -> expect Spring's default 405 body, not {code, message}
+## 29. Edge: wrong HTTP method -> expect 405 METHOD_NOT_ALLOWED
 
 **Request**
 
@@ -693,10 +689,8 @@ DELETE /api/experiments/churn/runs
 
 ```json
 {
-  "timestamp": "2026-12-11T17:46:47.314+00:00",
-  "status": 405,
-  "error": "Method Not Allowed",
-  "path": "/api/experiments/churn/runs"
+  "code": "METHOD_NOT_ALLOWED",
+  "message": "Method DELETE is not allowed here; allowed methods: GET, POST"
 }
 ```
 
@@ -720,7 +714,7 @@ Content-Type: application/json
 ```json
 {
   "run": {
-    "id": "e746f06b-6bd2-48b8-90a9-692c7b925789",
+    "id": "261a8204-b582-4e5d-8852-339f23cffb14",
     "experiment": "edge",
     "runName": "special-chars",
     "params": {
@@ -729,7 +723,7 @@ Content-Type: application/json
     "metrics": {
       "accuracy": 0.5
     },
-    "createdAt": "2026-12-11T17:46:47.317941700Z"
+    "createdAt": "2026-12-11T18:11:15.086900Z"
   },
   "newBestFor": [
     "accuracy"
@@ -749,7 +743,7 @@ GET /api/experiments/edge/report?format=csv
 
 ```csv
 id,experiment,runName,createdAt,params,metrics
-e746f06b-6bd2-48b8-90a9-692c7b925789,edge,special-chars,2026-12-11T17:46:47.317941700Z,"note=a,b ""quoted"" | pipe",accuracy=0.5
+261a8204-b582-4e5d-8852-339f23cffb14,edge,special-chars,2026-12-11T18:11:15.086900Z,"note=a,b ""quoted"" | pipe",accuracy=0.5
 ```
 
 ## 32. Edge: Markdown report with those characters -> expect the pipe escaped as \|
@@ -765,7 +759,7 @@ GET /api/experiments/edge/report?format=md
 ```markdown
 | id | experiment | runName | createdAt | params | metrics |
 |---|---|---|---|---|---|
-| e746f06b-6bd2-48b8-90a9-692c7b925789 | edge | special-chars | 2026-12-11T17:46:47.317941700Z | note=a,b "quoted" \| pipe | accuracy=0.5 |
+| 261a8204-b582-4e5d-8852-339f23cffb14 | edge | special-chars | 2026-12-11T18:11:15.086900Z | note=a,b "quoted" \| pipe | accuracy=0.5 |
 ```
 
 ## 33. Edge: JSON report with those characters -> expect valid JSON with escaped quotes
@@ -780,6 +774,6 @@ GET /api/experiments/edge/report?format=json
 
 ```json
 [
-  {"id":"e746f06b-6bd2-48b8-90a9-692c7b925789","experiment":"edge","runName":"special-chars","createdAt":"2026-12-11T17:46:47.317941700Z","params":{"note":"a,b \"quoted\" | pipe"},"metrics":{"accuracy":0.5}}
+  {"id":"261a8204-b582-4e5d-8852-339f23cffb14","experiment":"edge","runName":"special-chars","createdAt":"2026-12-11T18:11:15.086900Z","params":{"note":"a,b \"quoted\" | pipe"},"metrics":{"accuracy":0.5}}
 ]
 ```
