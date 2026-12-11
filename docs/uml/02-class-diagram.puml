@@ -1,0 +1,155 @@
+@startuml
+title ML Experiment Tracker: Class Diagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+
+package web {
+  class RunController
+  class ReportController
+  class ApiExceptionHandler
+}
+
+package application {
+  class TrackingService <<Facade>> {
+    +logRun(experiment: String, runName: String, params: Map, metrics: Map): RunResult
+    +listRuns(experiment: String, sortBy: String): List<ExperimentRun>
+    +bestRun(experiment: String, metric: String): ExperimentRun
+    +report(experiment: String, format: String): String
+  }
+  class RunResult {
+    +run: ExperimentRun
+    +newBestFor: List<String>
+  }
+}
+
+package domain {
+  class ExperimentRun {
+    -id: String
+    -experiment: String
+    -runName: String
+    -params: Map<String,String>
+    -metrics: Map<String,Double>
+    -createdAt: Instant
+  }
+  class RunBuilder <<Builder>> {
+    +experiment(name: String): RunBuilder
+    +runName(name: String): RunBuilder
+    +param(key: String, value: String): RunBuilder
+    +metric(name: String, value: double): RunBuilder
+    +build(): ExperimentRun
+  }
+
+  interface MetricRule <<Strategy>> {
+    +name(): String
+    +isValid(value: double): boolean
+    +isBetter(candidate: double, current: double): boolean
+  }
+  class AccuracyRule
+  class F1Rule
+  class RmseRule
+  class MetricRuleFactory <<Factory>> {
+    +forName(name: String): MetricRule
+  }
+
+  abstract class RunValidator <<Chain of Responsibility>> {
+    -next: RunValidator
+    +setNext(next: RunValidator): RunValidator
+    +validate(run: ExperimentRun)
+  }
+  class NameValidator
+  class MetricPresenceValidator
+  class MetricNameValidator
+  class MetricRangeValidator
+
+  interface RunRepository <<Port>> {
+    +saveIfAbsent(run: ExperimentRun): boolean
+    +findByExperiment(experiment: String): List<ExperimentRun>
+  }
+
+  class RunLoggedEvent {
+    +run: ExperimentRun
+    +newBestFor: List<String>
+  }
+
+  abstract class ReportExporter <<Template Method>> {
+    +format(): String
+    +export(runs: List<ExperimentRun>): String
+    #header(): String
+    #row(run: ExperimentRun): String
+    #footer(): String
+  }
+}
+
+package infrastructure {
+  class InMemoryRunRepository <<Adapter>> {
+    -runs: ConcurrentMap<String,ExperimentRun>
+  }
+  class AuditingRunRepository <<Decorator>> {
+    -delegate: RunRepository
+  }
+  class NewBestNotifier <<Observer>> {
+    +onRunLogged(e: RunLoggedEvent)
+  }
+  class CsvExporter
+  class JsonExporter
+  class MarkdownExporter
+  class TrackerConfig
+}
+
+note right of ApiExceptionHandler
+  Maps each domain exception to an HTTP
+  status and error code (400, 404, 409).
+end note
+
+note bottom of TrackerConfig
+  Spring wiring: builds the validator chain
+  and wraps InMemoryRunRepository with
+  AuditingRunRepository.
+end note
+
+' web -> application
+RunController --> TrackingService
+ReportController --> TrackingService
+
+' application -> domain
+TrackingService ..> RunResult : returns
+TrackingService ..> RunBuilder : uses
+TrackingService --> RunValidator
+TrackingService --> RunRepository
+TrackingService --> MetricRuleFactory
+TrackingService --> "1..*" ReportExporter
+TrackingService ..> RunLoggedEvent : publishes
+RunBuilder ..> ExperimentRun : builds
+
+' Strategy and Factory
+AccuracyRule ..|> MetricRule
+F1Rule ..|> MetricRule
+RmseRule ..|> MetricRule
+MetricRuleFactory ..> MetricRule : creates
+
+' Chain of Responsibility
+RunValidator o--> RunValidator : next
+NameValidator --|> RunValidator
+MetricPresenceValidator --|> RunValidator
+MetricNameValidator --|> RunValidator
+MetricRangeValidator --|> RunValidator
+MetricNameValidator --> MetricRuleFactory
+MetricRangeValidator --> MetricRuleFactory
+
+' Port and Adapter, Decorator
+InMemoryRunRepository ..|> RunRepository
+AuditingRunRepository ..|> RunRepository
+AuditingRunRepository o--> RunRepository : delegate
+
+' Template Method
+CsvExporter --|> ReportExporter
+JsonExporter --|> ReportExporter
+MarkdownExporter --|> ReportExporter
+
+' Observer
+NewBestNotifier ..> RunLoggedEvent : listens
+
+TrackerConfig ..> AuditingRunRepository : wires
+@enduml

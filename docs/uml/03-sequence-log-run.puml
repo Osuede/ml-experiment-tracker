@@ -1,0 +1,49 @@
+@startuml
+title UC-1 Log a run: Sequence Diagram
+actor User
+participant RunController as C
+participant TrackingService as S
+participant RunBuilder as B
+participant "RunValidator\n(chain)" as V
+participant "RunRepository\n(audited, in memory)" as R
+participant MetricRuleFactory as F
+participant "Event publisher" as Ev
+participant NewBestNotifier as N
+
+User -> C : POST /api/experiments/{experiment}/runs
+C -> S : logRun(experiment, runName, params, metrics)
+S -> B : build()
+B --> S : ExperimentRun
+S -> V : validate(run)
+
+alt invalid run (AC-2, AC-4)
+  V --> S : InvalidRunException
+  S --> C : InvalidRunException
+  C --> User : 400 INVALID_RUN
+else unknown metric (AC-3)
+  V --> S : UnknownMetricException
+  S --> C : UnknownMetricException
+  C --> User : 400 UNKNOWN_METRIC
+else valid run
+  S -> R : saveIfAbsent(run) (AC-5)
+  alt run name already exists (AC-5)
+    R --> S : false
+    S --> C : DuplicateRunException
+    C --> User : 409 DUPLICATE_RUN
+  else stored
+    R --> S : true
+    S -> R : findByExperiment(experiment)
+    R --> S : runs
+    loop each metric on the run
+      S -> F : forName(metric)
+      F --> S : MetricRule
+      note right of S : isBetter(new value, best of the other runs)
+    end
+    S -> Ev : publish(RunLoggedEvent(run, newBestFor)) (UC-5)
+    Ev -> N : onRunLogged(event)
+    note right of N : logs only if newBestFor is not empty (AC-8)
+    S --> C : RunResult
+    C --> User : 201 run and newBestFor (AC-1)
+  end
+end
+@enduml
