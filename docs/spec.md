@@ -8,11 +8,12 @@ Diagrams (PlantUML source) are in `docs/uml/`: use case, class, and the UC-1 seq
 
 ML Experiment Tracker is a single Spring Boot application that records machine learning training runs (parameters plus evaluation metrics), lists and compares them, finds the best run for a chosen metric, and exports a report. It is a small, REST-only version of tools like MLflow.
 
-Motivation: ML work produces many runs with different settings, and comparing them by hand in notes or spreadsheets is slow and error-prone. The tracker keeps one validated record per run and answers "which run was best?" consistently.
+Motivation: ML work has many runs with different settings, and comparing them by hand in notes or spreadsheets is slow and error-prone. The tracker keeps one validated record per run and answers "which run was best?" consistently.
 
 # 2. Requirements
 
 ## Functional
+
 - **FR-1** Log a run with an experiment name, run name, free-form parameters and one or more metrics.
 - **FR-2** Reject invalid runs (see validation rules) and duplicate run names within an experiment.
 - **FR-3** List an experiment's runs, newest first, or ranked by a chosen metric.
@@ -21,8 +22,9 @@ Motivation: ML work produces many runs with different settings, and comparing th
 - **FR-6** Export an experiment report as CSV, JSON or Markdown.
 
 ## Non-functional
+
 - One deployable Spring Boot application (Java 21, Maven); everything is a method call inside it.
-- In-memory storage only (thread-safe); data is lost on restart. No database, no authentication, no UI.
+- In memory storage only (thread-safe); data is lost on restart. No database, no authentication, no UI.
 - Layered packages: web, application, domain, infrastructure. Domain code does not depend on Spring or storage.
 - Extensible: a new metric or a new report format is added as a new class without editing existing ones.
 - Unit tests for each rule, validator, exporter and repository, plus one acceptance test per acceptance criterion.
@@ -30,7 +32,7 @@ Motivation: ML work produces many runs with different settings, and comparing th
 # 3. Use cases
 
 | **ID** | **Use case**            | **Primary actor** | **Relationship** |
-|--------|-------------------------|-------------------|------------------|
+| ------ | ----------------------- | ----------------- | ---------------- |
 | UC-1   | Log a run               | User              |                  |
 | UC-2   | Validate a run          | System            | Included by UC-1 |
 | UC-3   | Compare runs            | User              |                  |
@@ -55,6 +57,7 @@ Actor: User. Precondition: none (an experiment exists once its first run is logg
 6.  System returns the stored run and the list of metrics it is now best for.
 
 Alternate flows:
+
 - 3a. Run invalid: reject with INVALID_RUN (HTTP 400), store nothing.
 - 3b. A metric name is not known: reject with UNKNOWN_METRIC (400), store nothing.
 - 4a. Same experiment and run name already exist: reject with DUPLICATE_RUN (409), store nothing.
@@ -82,7 +85,7 @@ User asks for an experiment's report in a format (csv, json, md). System loads t
 ## Metrics
 
 | **Metric** | **Meaning**                  | **Valid range** | **Better when** |
-|------------|------------------------------|-----------------|-----------------|
+| ---------- | ---------------------------- | --------------- | --------------- |
 | accuracy   | Fraction predicted correctly | 0 to 1          | Higher          |
 | f1         | F1 score                     | 0 to 1          | Higher          |
 | rmse       | Root mean squared error      | 0 or more       | Lower           |
@@ -102,7 +105,7 @@ Parameters are a free-form map of text keys to text values and may be empty.
 # 5. REST API
 
 | **Method** | **Path**                                                    | **Success**                 | **Errors**                                                          |
-|------------|-------------------------------------------------------------|-----------------------------|---------------------------------------------------------------------|
+| ---------- | ----------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------- |
 | POST       | /api/experiments/{experiment}/runs                          | 201 run and newBestFor list | 400 INVALID_RUN, 400 UNKNOWN_METRIC, 409 DUPLICATE_RUN              |
 | GET        | /api/experiments/{experiment}/runs?sortBy={metric}          | 200 list of runs            | 404 EXPERIMENT_NOT_FOUND, 400 UNKNOWN_METRIC                        |
 | GET        | /api/experiments/{experiment}/best?metric={metric}          | 200 run                     | 404 EXPERIMENT_NOT_FOUND, 400 UNKNOWN_METRIC, 404 NO_RUN_FOR_METRIC |
@@ -111,9 +114,11 @@ Parameters are a free-form map of text keys to text values and may be empty.
 Example request body for POST:
 
 ```json
-{ "runName": "rf-depth-8",
+{
+  "runName": "rf-depth-8",
   "params": { "model": "random_forest", "maxDepth": "8" },
-  "metrics": { "accuracy": 0.91, "f1": 0.88 } }
+  "metrics": { "accuracy": 0.91, "f1": 0.88 }
+}
 ```
 
 Error body for every failure:
@@ -125,7 +130,7 @@ Error body for every failure:
 # 6. Acceptance criteria
 
 | **ID** | **Given**                                  | **When**                                                   | **Then**                                                                                      |
-|--------|--------------------------------------------|------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| ------ | ------------------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | AC-1   | Experiment churn has no runs               | User logs rf-depth-8 with accuracy 0.91 and f1 0.88        | 201; the run has an id and appears when listing churn                                         |
 | AC-2   | Any experiment                             | User logs a run with no metrics                            | 400 INVALID_RUN; nothing stored                                                               |
 | AC-3   | Any experiment                             | User logs a run with metric auc                            | 400 UNKNOWN_METRIC; nothing stored                                                            |
@@ -144,7 +149,7 @@ Error body for every failure:
 Nine patterns (the assignment requires at least seven). These are suggestions: be ready to explain, in your own words, why each one fits and what would change without it.
 
 | **Pattern**             | **Where it appears**                                                              | **Design reason**                                                                      |
-|-------------------------|-----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| ----------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Builder                 | RunBuilder creates ExperimentRun                                                  | A run has many fields, some optional; one place assembles it                           |
 | Strategy                | MetricRule with AccuracyRule, F1Rule, RmseRule                                    | Each metric knows its range and which direction is better; a new metric is a new class |
 | Factory                 | MetricRuleFactory                                                                 | Builds the rules in one place so callers never use new on a rule                       |
@@ -177,6 +182,7 @@ tracker/src/main/java/com/example/tracker/
 ```
 
 # 9. Assumptions
+
 - Java 21, Spring Boot 3, Maven; one running instance.
 - Timestamps are UTC. Run ids are generated UUIDs.
 - Experiment and run names are case-sensitive.
