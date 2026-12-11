@@ -2,7 +2,7 @@
 
 Part 1 Monolith: Specification
 
-Diagrams (PlantUML source) are in `docs/uml/`: use case, class, and the UC-1 sequence diagram.
+Diagrams are in `docs/uml/`: use case, class, and the UC-1 sequence diagram, each as PlantUML source (`.puml`) with a rendered picture (`.png`). See `docs/uml/README.md`.
 
 # 1. Project context
 
