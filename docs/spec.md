@@ -58,7 +58,9 @@ Actor: User. Precondition: none (an experiment exists once its first run is logg
 
 Alternate flows:
 
-- 3a. Run invalid: reject with INVALID_RUN (HTTP 400), store nothing.
+- 1a. The request body is missing or is not a run (not JSON, or a metric value that is not a number): reject with INVALID_RUN (400), store nothing.
+- 1b. The body is not sent as `application/json`: reject with UNSUPPORTED_MEDIA_TYPE (415), store nothing.
+- 3a. Run invalid: reject with INVALID_RUN (HTTP 400), store nothing. A missing run name, a metric with no value, and a parameter with no value are invalid too.
 - 3b. A metric name is not known: reject with UNKNOWN_METRIC (400), store nothing.
 - 4a. Same experiment and run name already exist: reject with DUPLICATE_RUN (409), store nothing.
 
@@ -66,11 +68,11 @@ Postcondition: every valid run is stored exactly once.
 
 ## UC-3 Compare runs
 
-User asks for an experiment's runs, optionally with sortBy=\<metric\>. System returns the runs newest first, or best first for that metric. Alternates: unknown experiment gives EXPERIMENT_NOT_FOUND (404); unknown metric gives UNKNOWN_METRIC (400).
+User asks for an experiment's runs, optionally with sortBy=\<metric\>. System returns the runs newest first, or best first for that metric. When two runs have the same value, the earlier run comes first. Runs that did not record the sortBy metric are listed last, in the order they were logged. Alternates: unknown experiment gives EXPERIMENT_NOT_FOUND (404); unknown metric gives UNKNOWN_METRIC (400).
 
 ## UC-4 Find the best run
 
-User asks for the best run of an experiment for a metric. System looks up the metric's rule, compares only runs that have that metric, and returns the best one. Alternates: EXPERIMENT_NOT_FOUND (404), UNKNOWN_METRIC (400), or NO_RUN_FOR_METRIC (404) when no run recorded that metric.
+User asks for the best run of an experiment for a metric. System looks up the metric's rule, compares only runs that have that metric, and returns the best one. On a tie the earlier run wins. Alternates: EXPERIMENT_NOT_FOUND (404), UNKNOWN_METRIC (400) for an unknown or missing metric, or NO_RUN_FOR_METRIC (404) when no run recorded that metric.
 
 ## UC-5 Announce a new best run
 
@@ -78,7 +80,7 @@ Triggered after a run is stored. For each metric on the run, if it is the first 
 
 ## UC-6 Export a report
 
-User asks for an experiment's report in a format (csv, json, md). System loads the runs, renders header, one row per run, and footer in that format, and returns the text. Alternates: EXPERIMENT_NOT_FOUND (404); UNSUPPORTED_FORMAT (400).
+User asks for an experiment's report in a format (csv, json, md). System loads the runs, renders header, one row per run, and footer in that format, and returns the text with that format's content type (`text/csv`, `application/json` or `text/markdown`, in UTF-8). Runs are listed newest first. Every row has the fields id, experiment, runName, createdAt, params and metrics; in CSV and Markdown, params and metrics each fill one cell as `key=value` pairs separated by `;`, and each format escapes its own special characters. Alternates: EXPERIMENT_NOT_FOUND (404); UNSUPPORTED_FORMAT (400) for an unknown or missing format.
 
 # 4. Domain rules
 
@@ -90,9 +92,11 @@ User asks for an experiment's report in a format (csv, json, md). System loads t
 | f1         | F1 score                     | 0 to 1          | Higher          |
 | rmse       | Root mean squared error      | 0 or more       | Lower           |
 
+Ranges include their ends (0 and 1 are valid accuracy values). Metric names are case-sensitive: `Accuracy` is an unknown metric.
+
 ## Validation rules (applied in order)
 
-1.  Experiment name and run name are not blank and use only letters, digits, dash and underscore.
+1.  Experiment name and run name are not blank and use only ASCII letters, digits, dash and underscore.
 
 2.  At least one metric is present.
 
@@ -128,6 +132,10 @@ Error body for every failure:
 ```json
 { "code": "INVALID_RUN", "message": "At least one metric is required" }
 ```
+
+`sortBy` is optional. `metric` and `format` are required: leaving one out gives the same status and
+code as an unknown value, with the message "Parameter 'metric' is required" or "Parameter 'format'
+is required". When an error has more than one cause, an unknown experiment (404) is reported first.
 
 415 UNSUPPORTED_MEDIA_TYPE means the POST body was not sent as `application/json`. A 405 reply
 keeps the `Allow` header and a 415 reply keeps the `Accept` header, so a client can see what to
@@ -176,9 +184,9 @@ Use this as context when asking an LLM to generate code.
 ```
 tracker/src/main/java/com/example/tracker/
   web/            RunController, ReportController, ApiExceptionHandler
-  application/    TrackingService, RunResult
+  application/    TrackingService, RunResult, ReportResult
   domain/         ExperimentRun, RunBuilder, MetricRule, AccuracyRule,
-                  F1Rule, RmseRule, MetricRuleFactory, RunValidator,
+                  F1Rule, RmseRule, MetricRuleFactory, RunRanker, RunValidator,
                   NameValidator, MetricPresenceValidator,
                   MetricNameValidator, MetricRangeValidator,
                   RunRepository, RunLoggedEvent, ReportExporter,
@@ -194,4 +202,4 @@ tracker/src/main/java/com/example/tracker/
 
 - Java 21, Spring Boot 3, Maven; one running instance.
 - Timestamps are UTC. Run ids are generated UUIDs.
-- Experiment and run names are case-sensitive.
+- Experiment, run and metric names and report formats are case-sensitive.

@@ -6,7 +6,7 @@ participant TrackingService as S
 participant RunBuilder as B
 participant "RunValidator\n(chain)" as V
 participant "RunRepository\n(audited, in memory)" as R
-participant MetricRuleFactory as F
+participant RunRanker as K
 participant "Event publisher" as Ev
 participant NewBestNotifier as N
 
@@ -34,11 +34,13 @@ else valid run
     R --> S : true
     S -> R : findByExperiment(experiment)
     R --> S : runs
-    loop each metric on the run
-      S -> F : forName(metric)
-      F --> S : MetricRule
-      note right of S : isBetter(new value, best of the other runs)
-    end
+    S -> K : newBestFor(run, runs)
+    note right of K
+      for each metric on the run, compares it
+      with the other runs using that metric's
+      MetricRule (from MetricRuleFactory)
+    end note
+    K --> S : newBestFor
     S -> Ev : publish(RunLoggedEvent(run, newBestFor)) (UC-5)
     Ev -> N : onRunLogged(event)
     note right of N : logs only if newBestFor is not empty (AC-8)

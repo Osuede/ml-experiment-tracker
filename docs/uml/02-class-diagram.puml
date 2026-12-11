@@ -16,11 +16,15 @@ package application {
     +logRun(experiment: String, runName: String, params: Map, metrics: Map): RunResult
     +listRuns(experiment: String, sortBy: String): List<ExperimentRun>
     +bestRun(experiment: String, metric: String): ExperimentRun
-    +report(experiment: String, format: String): String
+    +report(experiment: String, format: String): ReportResult
   }
   class RunResult {
     +run: ExperimentRun
     +newBestFor: List<String>
+  }
+  class ReportResult {
+    +contentType: String
+    +content: String
   }
 }
 
@@ -52,6 +56,11 @@ package domain {
   class MetricRuleFactory <<Factory>> {
     +forName(name: String): MetricRule
   }
+  class RunRanker {
+    +bestFirst(metric: String): Comparator<ExperimentRun>
+    +best(runs: List<ExperimentRun>, metric: String): Optional<ExperimentRun>
+    +newBestFor(run: ExperimentRun, experimentRuns: List<ExperimentRun>): List<String>
+  }
 
   abstract class RunValidator <<Chain of Responsibility>> {
     -next: RunValidator
@@ -75,10 +84,13 @@ package domain {
 
   abstract class ReportExporter <<Template Method>> {
     +format(): String
+    +contentType(): String
     +export(runs: List<ExperimentRun>): String
     #header(): String
     #row(run: ExperimentRun): String
     #footer(): String
+    #rowSeparator(): String
+    #keyValues(values: Map<String,?>): String {static}
   }
 }
 
@@ -93,20 +105,33 @@ package infrastructure {
     +onRunLogged(e: RunLoggedEvent)
   }
   class CsvExporter
-  class JsonExporter
+  class JsonExporter {
+    #rowSeparator(): String
+  }
   class MarkdownExporter
   class TrackerConfig
 }
 
 note right of ApiExceptionHandler
-  Maps each domain exception to an HTTP
-  status and error code (400, 404, 409).
+  Turns every failure into an HTTP status and
+  the body {code, message}: domain exceptions
+  (400, 404, 409), Spring request errors
+  (404 ENDPOINT_NOT_FOUND, 405 METHOD_NOT_ALLOWED,
+  415 UNSUPPORTED_MEDIA_TYPE) and anything
+  unexpected (500 INTERNAL_ERROR).
 end note
 
 note bottom of TrackerConfig
-  Spring wiring: builds the validator chain
-  and wraps InMemoryRunRepository with
+  Spring wiring: builds the MetricRuleFactory,
+  the RunRanker and the validator chain, and
+  wraps InMemoryRunRepository with
   AuditingRunRepository.
+end note
+
+note right of RunRanker
+  Ranks runs with each metric's rule:
+  ties go to the earlier run, and runs
+  without the metric come last.
 end note
 
 ' web -> application
@@ -115,10 +140,12 @@ ReportController --> TrackingService
 
 ' application -> domain
 TrackingService ..> RunResult : returns
+TrackingService ..> ReportResult : returns
 TrackingService ..> RunBuilder : uses
 TrackingService --> RunValidator
 TrackingService --> RunRepository
-TrackingService --> MetricRuleFactory
+TrackingService --> RunRanker
+RunRanker --> MetricRuleFactory
 TrackingService --> "1..*" ReportExporter
 TrackingService ..> RunLoggedEvent : publishes
 RunBuilder ..> ExperimentRun : builds
