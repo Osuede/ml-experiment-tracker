@@ -1,6 +1,7 @@
 package com.example.tracker.domain;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
@@ -52,6 +53,18 @@ public abstract class ReportExporter {
      */
     protected String rowSeparator() {
         return LINE_BREAK;
+    }
+
+    /**
+     * A shared helper for formats that put a whole map in one cell: writes each entry as
+     * {@code key=value}, separated by {@code ;}, in the map's order, for example
+     * {@code maxDepth=8;model=random_forest}. An empty map gives an empty string. Escaping
+     * the result is left to the format.
+     */
+    protected static String keyValues(Map<String, ?> values) {
+        return values.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
+                .collect(Collectors.joining(";"));
     }
 
     private static void addIfNotEmpty(StringJoiner report, String part) {

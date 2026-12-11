@@ -3,7 +3,9 @@ package com.example.tracker.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ReportExporterTest {
@@ -106,5 +108,45 @@ class ReportExporterTest {
     @Test
     void rejectsANullList() {
         assertThatNullPointerException().isThrownBy(() -> new LinesExporter().export(null));
+    }
+
+    @Test
+    void keyValuesWritesEachEntryAsKeyEqualsValueSeparatedBySemicolons() {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("model", "random_forest");
+        values.put("maxDepth", "8");
+
+        assertThat(ReportExporter.keyValues(values)).isEqualTo("model=random_forest;maxDepth=8");
+    }
+
+    @Test
+    void keyValuesWritesNumbersAsTheyPrint() {
+        Map<String, Double> metrics = new LinkedHashMap<>();
+        metrics.put("accuracy", 0.91);
+        metrics.put("rmse", 1.0);
+
+        assertThat(ReportExporter.keyValues(metrics)).isEqualTo("accuracy=0.91;rmse=1.0");
+    }
+
+    @Test
+    void keyValuesOfAnEmptyMapIsEmpty() {
+        assertThat(ReportExporter.keyValues(Map.of())).isEmpty();
+    }
+
+    @Test
+    void keyValuesLeavesEscapingToTheFormat() {
+        assertThat(ReportExporter.keyValues(Map.of("note", "a,b \"q\" | p"))).isEqualTo("note=a,b \"q\" | p");
+    }
+
+    @Test
+    void aSubclassCanUseKeyValuesInItsRows() {
+        ReportExporter exporter = new LinesExporter() {
+            @Override
+            protected String row(ExperimentRun run) {
+                return run.getRunName() + " " + keyValues(run.getMetrics());
+            }
+        };
+
+        assertThat(exporter.export(List.of(run("rf")))).isEqualTo("HEADER\nrf accuracy=0.9\nFOOTER\n");
     }
 }

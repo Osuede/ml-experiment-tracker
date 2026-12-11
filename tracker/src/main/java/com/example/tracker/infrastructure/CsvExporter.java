@@ -2,7 +2,6 @@ package com.example.tracker.infrastructure;
 
 import com.example.tracker.domain.ExperimentRun;
 import com.example.tracker.domain.ReportExporter;
-import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -42,12 +41,6 @@ public class CsvExporter extends ReportExporter {
     @Override
     protected String footer() {
         return "";
-    }
-
-    private static String keyValues(Map<String, ?> values) {
-        return values.entrySet().stream()
-                .map(entry -> entry.getKey() + "=" + entry.getValue())
-                .collect(Collectors.joining(";"));
     }
 
     /** Quotes a cell that holds a comma, quote or line break, doubling any quotes inside (RFC 4180). */

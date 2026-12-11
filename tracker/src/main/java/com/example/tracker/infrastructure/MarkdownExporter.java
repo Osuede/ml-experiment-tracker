@@ -2,7 +2,6 @@ package com.example.tracker.infrastructure;
 
 import com.example.tracker.domain.ExperimentRun;
 import com.example.tracker.domain.ReportExporter;
-import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -43,12 +42,6 @@ public class MarkdownExporter extends ReportExporter {
     @Override
     protected String footer() {
         return "";
-    }
-
-    private static String keyValues(Map<String, ?> values) {
-        return values.entrySet().stream()
-                .map(entry -> entry.getKey() + "=" + entry.getValue())
-                .collect(Collectors.joining(";"));
     }
 
     /** Escapes pipes and flattens line breaks, either of which would break the table. */
