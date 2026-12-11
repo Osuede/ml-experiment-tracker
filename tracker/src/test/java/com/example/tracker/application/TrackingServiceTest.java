@@ -16,6 +16,7 @@ import com.example.tracker.domain.NameValidator;
 import com.example.tracker.domain.NoRunForMetricException;
 import com.example.tracker.domain.ReportExporter;
 import com.example.tracker.domain.RunLoggedEvent;
+import com.example.tracker.domain.RunRanker;
 import com.example.tracker.domain.RunRepository;
 import com.example.tracker.domain.RunValidator;
 import com.example.tracker.domain.UnknownMetricException;
@@ -42,7 +43,7 @@ class TrackingServiceTest {
                 .setNext(new MetricNameValidator(rules))
                 .setNext(new MetricRangeValidator(rules));
         List<ReportExporter> exporters = List.of(new NamesExporter("names"), new NamesExporter("other"));
-        return new TrackingService(chain, repository, rules, exporters, published::add);
+        return new TrackingService(chain, repository, new RunRanker(rules), exporters, published::add);
     }
 
     /**

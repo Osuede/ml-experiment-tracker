@@ -5,6 +5,7 @@ import com.example.tracker.domain.MetricPresenceValidator;
 import com.example.tracker.domain.MetricRangeValidator;
 import com.example.tracker.domain.MetricRuleFactory;
 import com.example.tracker.domain.NameValidator;
+import com.example.tracker.domain.RunRanker;
 import com.example.tracker.domain.RunRepository;
 import com.example.tracker.domain.RunValidator;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,12 @@ public class TrackerConfig {
     @Bean
     public MetricRuleFactory metricRuleFactory() {
         return new MetricRuleFactory();
+    }
+
+    /** Compares runs with each metric's own rule; TrackingService uses it to rank and find bests. */
+    @Bean
+    public RunRanker runRanker(MetricRuleFactory rules) {
+        return new RunRanker(rules);
     }
 
     /** Pattern: Chain of Responsibility. Links the validators in the order of spec section 4. */

@@ -4,21 +4,18 @@ import com.example.tracker.domain.DuplicateRunException;
 import com.example.tracker.domain.ExperimentNotFoundException;
 import com.example.tracker.domain.ExperimentRun;
 import com.example.tracker.domain.InvalidRunException;
-import com.example.tracker.domain.MetricRule;
-import com.example.tracker.domain.MetricRuleFactory;
 import com.example.tracker.domain.NoRunForMetricException;
 import com.example.tracker.domain.ReportExporter;
 import com.example.tracker.domain.RunBuilder;
 import com.example.tracker.domain.RunLoggedEvent;
+import com.example.tracker.domain.RunRanker;
 import com.example.tracker.domain.RunRepository;
 import com.example.tracker.domain.RunValidator;
 import com.example.tracker.domain.UnknownMetricException;
 import com.example.tracker.domain.UnsupportedFormatException;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
@@ -26,7 +23,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * Pattern: Facade. One public method per use case, so controllers stay thin and never deal
- * with the builder, validator chain, repository, metric rules, exporters or events behind it.
+ * with the builder, validator chain, repository, ranker, exporters or events behind it.
+ *
+ * <p>This class only coordinates: it decides the order of the steps and leaves each decision to
+ * the domain object that owns it. Comparing runs, for example, is {@link RunRanker}'s job.
  *
  * <p>When a request has several problems, the error for the experiment is reported first, then
  * the one for the metric or format.
@@ -39,15 +39,15 @@ public class TrackingService {
 
     private final RunValidator validator;
     private final RunRepository repository;
-    private final MetricRuleFactory rules;
+    private final RunRanker ranker;
     private final Map<String, ReportExporter> exportersByFormat;
     private final ApplicationEventPublisher events;
 
-    public TrackingService(RunValidator validator, RunRepository repository, MetricRuleFactory rules,
+    public TrackingService(RunValidator validator, RunRepository repository, RunRanker ranker,
                            List<ReportExporter> exporters, ApplicationEventPublisher events) {
         this.validator = validator;
         this.repository = repository;
-        this.rules = rules;
+        this.ranker = ranker;
         this.exportersByFormat = exporters.stream()
                 .collect(Collectors.toUnmodifiableMap(ReportExporter::format, Function.identity()));
         this.events = events;
@@ -67,7 +67,7 @@ public class TrackingService {
         if (!repository.saveIfAbsent(run)) {
             throw new DuplicateRunException(experiment, runName);
         }
-        List<String> newBestFor = newBestFor(run);
+        List<String> newBestFor = ranker.newBestFor(run, repository.findByExperiment(run.getExperiment()));
         // Pattern: Observer. Listeners such as NewBestNotifier react without this method knowing them.
         events.publishEvent(new RunLoggedEvent(run, newBestFor));
         return new RunResult(run, newBestFor);
@@ -85,7 +85,7 @@ public class TrackingService {
         if (sortBy == null || sortBy.isBlank()) {
             return runs.stream().sorted(NEWEST_FIRST).toList();
         }
-        return runs.stream().sorted(bestFirst(sortBy, rules.forName(sortBy))).toList();
+        return runs.stream().sorted(ranker.bestFirst(sortBy)).toList();
     }
 
     /**
@@ -98,10 +98,7 @@ public class TrackingService {
      */
     public ExperimentRun bestRun(String experiment, String metric) {
         List<ExperimentRun> runs = runsOf(experiment);
-        MetricRule rule = rules.forName(metric);
-        return runs.stream()
-                .filter(run -> run.getMetrics().containsKey(metric))
-                .min(bestFirst(metric, rule))
+        return ranker.best(runs, metric)
                 .orElseThrow(() -> new NoRunForMetricException(experiment, metric));
     }
 
@@ -139,44 +136,11 @@ public class TrackingService {
         return builder.build();
     }
 
-    /**
-     * UC-5: the metrics for which {@code run} is strictly better than every other run of its
-     * experiment that recorded them. A metric no other run recorded counts as a new best.
-     */
-    private List<String> newBestFor(ExperimentRun run) {
-        List<ExperimentRun> others = repository.findByExperiment(run.getExperiment()).stream()
-                .filter(other -> !other.equals(run))
-                .toList();
-        List<String> newBest = new ArrayList<>();
-        run.getMetrics().forEach((metric, value) -> {
-            MetricRule rule = rules.forName(metric);
-            boolean beatsEveryOtherRun = others.stream()
-                    .map(other -> other.getMetrics().get(metric))
-                    .filter(Objects::nonNull)
-                    .allMatch(otherValue -> rule.isBetter(value, otherValue));
-            if (beatsEveryOtherRun) {
-                newBest.add(metric);
-            }
-        });
-        return newBest;
-    }
-
     private List<ExperimentRun> runsOf(String experiment) {
         List<ExperimentRun> runs = repository.findByExperiment(experiment);
         if (runs.isEmpty()) {
             throw new ExperimentNotFoundException(experiment);
         }
         return runs;
-    }
-
-    /**
-     * Orders runs best first for {@code metric} using its rule (Pattern: Strategy). Runs without
-     * the metric go last. Ties go to the earlier run, matching UC-5, where a tie is not a new best.
-     */
-    private static Comparator<ExperimentRun> bestFirst(String metric, MetricRule rule) {
-        Comparator<Double> better = (a, b) -> rule.isBetter(a, b) ? -1 : rule.isBetter(b, a) ? 1 : 0;
-        return Comparator
-                .comparing((ExperimentRun run) -> run.getMetrics().get(metric), Comparator.nullsLast(better))
-                .thenComparing(ExperimentRun::getCreatedAt);
     }
 }

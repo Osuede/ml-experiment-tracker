@@ -7,9 +7,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.tracker.domain.ExperimentRun;
 import com.example.tracker.domain.InvalidRunException;
 import com.example.tracker.domain.RunBuilder;
+import com.example.tracker.domain.RunRanker;
 import com.example.tracker.domain.RunRepository;
 import com.example.tracker.domain.RunValidator;
 import com.example.tracker.domain.UnknownMetricException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** Calls the bean methods directly, without starting Spring. */
@@ -53,6 +55,15 @@ class TrackerConfigTest {
         ExperimentRun outOfRange = new RunBuilder().experiment("churn").runName("rf").metric("accuracy", 1.4).build();
 
         assertThatThrownBy(() -> chain.validate(outOfRange)).isInstanceOf(InvalidRunException.class);
+    }
+
+    @Test
+    void theRankerComparesWithEachMetricsRule() {
+        RunRanker ranker = config.runRanker(config.metricRuleFactory());
+        ExperimentRun high = new RunBuilder().experiment("churn").runName("high").metric("rmse", 2.5).build();
+        ExperimentRun low = new RunBuilder().experiment("churn").runName("low").metric("rmse", 1.9).build();
+
+        assertThat(ranker.best(List.of(high, low), "rmse")).contains(low);
     }
 
     @Test
